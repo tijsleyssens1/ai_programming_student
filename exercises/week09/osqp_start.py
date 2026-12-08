@@ -34,7 +34,18 @@ def solve_linear(c, G, h):
     # TODO: bouw P (nul-matrix), A (G + eenheidsmatrix) en de grenzen l, u.
     # Rijen van G: ondergrens -inf, bovengrens h.
     # Rijen van de eenheidsmatrix: ondergrens 0, bovengrens +inf.
-    raise NotImplementedError
+    n = c.shape[0]
+    m = G.shape[0]
+
+    P = csc_matrix(np.zeros((n, n)))
+    q = c
+    A_dense = np.vstack([G, np.eye(n)])
+    A = csc_matrix(A_dense)
+    l = np.concatenate([np.full(m, -np.inf), np.zeros(n)])
+    u = np.concatenate([h, np.full(n, np.inf)])
+
+    return solve_qp(P,q,A,l,u)
+
 
 
 class FabriekOptimizer:
@@ -54,7 +65,25 @@ class FabriekOptimizer:
         """
         # TODO: stel P, q, A, l, u op en los op met OSQP.
         # q = -profit (maximaliseren is tegengesteld minimaliseren).
-        raise NotImplementedError
+        P = csc_matrix(np.zeros((2,2)))
+        q = np.array([-self.profit_a, -self.profit_b])
+        A_dense = np.array(
+            [
+                [2.0, 1.0],
+                [1.0, 3.0],
+                [1.0, 0.0],
+                [0.0, 1.0],
+            ],
+            dtype=float,
+        )
+        A = csc_matrix(A_dense)
+        l = np.array([-np.inf, -np.inf, 0.0, 0.0], dtype=float)
+        u = np.array([self.x_limit, self.y_limit, np.inf, np.inf], dtype=float)
+
+        prob = osqp.OSQP()
+        prob.setup(P=P, q=q, A=A, l=l, u=u, verbose=False)
+        res = prob.solve()
+        return res.x
 
 
 if __name__ == "__main__":

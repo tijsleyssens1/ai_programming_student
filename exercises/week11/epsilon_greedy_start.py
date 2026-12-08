@@ -21,7 +21,16 @@ def epsilon_greedy(arms, epsilon, num_iterations):
 
         # TODO: simuleer reward via np.random.normal(true_rewards[selected_arm], 1)
         # Update estimated_rewards[selected_arm] als gemiddelde
+        if np.random.rand() < epsilon:
+            arm = np.random.randint(num_arms)
+        else: 
+            arm = np.argmax(estimated_rewards)
 
+        reward = np.random.normal(true_rewards[arm], 1)
+
+        arm_counts[arm] += 1
+        estimated_rewards[arm] += (reward - estimated_rewards[arm]) / arm_counts[arm]
+        
         total_reward += reward
         average_rewards.append(total_reward / (_ + 1))
 
@@ -35,9 +44,11 @@ def plot_results(average_rewards, true_rewards, selected_arm):
     plt.xlabel('Iteratie')
     plt.ylabel('Reward')
     plt.legend()
-    plt.show()
-
+    plt.savefig("epsilon_greedy.png", dpi=150, bbox_inches="tight")
+    plt.close()
 
 if __name__ == "__main__":
+    print("why no worki")
+    print(plt.get_backend())
     avg_rew, true_rew = epsilon_greedy(arms=5, epsilon=0.1, num_iterations=1000)
     plot_results(avg_rew, true_rew, np.argmax(true_rew))
